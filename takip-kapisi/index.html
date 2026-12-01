@@ -54,13 +54,16 @@
   const WAIT_SEC = 5;
   // =====================
 
+  var GOAT_KOD="";  // index.html ile aynı kod
+  function SAY(ad,olay){try{if(!GOAT_KOD)return;new Image().src="https://"+GOAT_KOD+".goatcounter.com/count?p="+encodeURIComponent(ad)+"&t="+encodeURIComponent(ad)+(olay?"&e=true":"")+"&r="+encodeURIComponent(document.referrer)+"&rnd="+Math.random();}catch(e){}}
+  SAY("kapi-goruldu",1);
   const KEY = "takip_ok_" + HANDLE;
   const $ = id => document.getElementById(id);
   $("h1").textContent = "@" + HANDLE;
   $("h2").textContent = "@" + HANDLE;
   $("follow").href = "https://www.instagram.com/" + HANDLE + "/";
 
-  const go = () => { try{localStorage.setItem(KEY,"1")}catch(e){} location.href = TARGET; };
+  const go = () => { SAY("kapidan-gecti",1); try{localStorage.setItem(KEY,"1")}catch(e){} location.href = TARGET; };
   let ok = false; try{ ok = localStorage.getItem(KEY) === "1"; }catch(e){}
   if (ok && !new URLSearchParams(location.search).has("onizleme")) go();
 
