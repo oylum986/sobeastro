@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<script>/* takip kapısı: geçmemiş ziyaretçiyi kapıya yönlendir */
+try{if(localStorage.getItem("takip_ok_sobeastro")!=="1"&&!/[?&]kapisiz/.test(location.search))location.replace("/takip-kapisi/");}catch(e){}
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ücretsiz Doğum Haritası Yorumu · SobeAstro</title>
