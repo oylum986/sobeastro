@@ -7,13 +7,12 @@ small{display:block;color:#7a6d5c;font-size:12px}button{margin-top:18px;padding:
 <button id="t">Sayacı dene</button><div id="log"></div>
 <script>
 const NS="sobeastro-h7q3x9",K=[["kapi-goruldu","Kapıyı gören"],["kapidan-gecti","Kapıdan geçen"],["bilgi-girdi","Bilgisini girip hesaplayan"],["okudu","Haritasını okuyan"]];
-const A=k=>fetch("https://api.counterapi.dev/v1/"+NS+"/"+k+"/").then(r=>r.json()).then(j=>typeof j.count==="number"?j.count:null).catch(()=>null);
+const A=()=>Promise.resolve(null);
 const B=k=>fetch("https://abacus.jasoncameron.dev/get/"+NS+"/"+k).then(r=>r.json()).then(j=>typeof j.value==="number"?j.value:null).catch(()=>null);
 K.forEach(([k,ad])=>{const d=document.createElement("div");d.className="s";d.innerHTML="<span>"+ad+"<small id='d-"+k+"'></small></span><b id='"+k+"'>…</b>";document.getElementById("l").appendChild(d);});
-async function yukle(){for(const [k] of K){const [a,b]=await Promise.all([A(k),B(k)]);const v=Math.max(a??0,b??0);document.getElementById(k).textContent=(a===null&&b===null)?"?":v;document.getElementById("d-"+k).textContent="servis1: "+(a??"yok")+" · servis2: "+(b??"yok");}}
+async function yukle(){for(const [k] of K){const [a,b]=await Promise.all([A(k),B(k)]);const v=Math.max(a??0,b??0);document.getElementById(k).textContent=(a===null&&b===null)?"?":v;document.getElementById("d-"+k).textContent=b===null?"henüz sayılmadı":"";}}
 yukle();
 document.getElementById("t").onclick=async()=>{const L=document.getElementById("log");L.textContent="Deneniyor…";
-try{await fetch("https://api.counterapi.dev/v1/"+NS+"/deneme/up");}catch(e){L.textContent+="\nservis1 artırma hatası: "+e.message}
-try{await fetch("https://abacus.jasoncameron.dev/hit/"+NS+"/deneme");}catch(e){L.textContent+="\nservis2 artırma hatası: "+e.message}
-const a=await A("deneme"),b=await B("deneme");L.textContent="Deneme sonucu → servis1: "+(a??"ÇALIŞMIYOR")+" · servis2: "+(b??"ÇALIŞMIYOR");};
+try{await fetch("https://abacus.jasoncameron.dev/hit/"+NS+"/deneme");}catch(e){L.textContent+="\nartırma hatası: "+e.message}
+const a=await A("deneme"),b=await B("deneme");L.textContent="Deneme sonucu: "+(b??"ÇALIŞMIYOR");};
 </script></body></html>
