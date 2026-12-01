@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Takip Kapısı</title>
+<style>
+  :root{--bg:#141310;--card:#201f1b;--text:#f1ece1;--muted:#a39d8c;--pink:#d03f6c;--disabled:#67625b;--disabled-text:#2a2823}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:36px 16px}
+  .card{max-width:520px;margin:0 auto;background:var(--card);border-radius:24px;padding:36px 32px}
+  h1{margin:0 0 10px;font-size:30px}
+  .sub{color:var(--muted);font-size:18px;margin:0 0 30px}
+  h2{font-size:18px;font-weight:600;margin:0 0 14px;line-height:1.4}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:20px 12px;font-size:19px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;margin-bottom:30px;font-family:inherit}
+  .follow{background:var(--pink);color:#fff}
+  .open{background:#e8e2d3;color:#1a1915}
+  .open[disabled]{background:var(--disabled);color:var(--disabled-text);cursor:not-allowed}
+  .skip{display:block;text-align:center;color:var(--muted);font-size:18px;background:none;border:0;text-decoration:underline;cursor:pointer;width:100%;font-family:inherit}
+  .hint{color:var(--muted);font-size:14px;text-align:center;margin:-18px 0 24px;min-height:18px}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Hikâye döngüsü</h1>
+  <p class="sub">Bu rehber <span id="h1"></span> takipçilerine özel.</p>
+
+  <h2>1. Instagram'da <span id="h2"></span> hesabını takip et</h2>
+  <a id="follow" class="btn follow" target="_blank" rel="noopener">Instagram'da takip et</a>
+
+  <h2>2. Takip ettikten sonra rehberi aç</h2>
+  <button id="open" class="btn open" disabled>Takip ettim, rehberi aç</button>
+  <p id="hint" class="hint"></p>
+
+  <button id="skip" class="skip">Zaten takip ediyorum</button>
+</main>
+
+<script>
+  // ====== AYARLAR ======
+  const HANDLE   = "sobeastro";                      // Instagram kullanıcı adın (@ olmadan)  <-- kendi hesabınla değiştir
+  const TARGET   = "https://harita.joinsobe.com";    // Kapının arkasındaki sayfa
+  const WAIT_SEC = 5;                                // Takip butonuna basınca kaç sn sonra aktif olsun
+  // =====================
+
+  const KEY = "takip_ok_" + HANDLE;
+  const $ = id => document.getElementById(id);
+  $("h1").textContent = "@" + HANDLE;
+  $("h2").textContent = "@" + HANDLE;
+  $("follow").href = "https://www.instagram.com/" + HANDLE + "/";
+
+  const go = () => { try{localStorage.setItem(KEY,"1")}catch(e){} location.href = TARGET; };
+  let ok = false; try{ ok = localStorage.getItem(KEY) === "1"; }catch(e){}
+  if (ok && !new URLSearchParams(location.search).has("onizleme")) go();
+
+  $("follow").addEventListener("click", () => {
+    if ($("follow").dataset.started) return;
+    $("follow").dataset.started = "1";
+    let s = WAIT_SEC;
+    const t = setInterval(() => {
+      $("hint").textContent = "Kontrol ediliyor… " + s;
+      if (s-- <= 0) {
+        clearInterval(t);
+        $("hint").textContent = "";
+        $("open").disabled = false;
+      }
+    }, 1000);
+    $("hint").textContent = "Kontrol ediliyor… " + s--;
+  });
+  $("open").addEventListener("click", go);
+  $("skip").addEventListener("click", go);
+</script>
+</body>
+</html>
