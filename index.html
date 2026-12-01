@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <script>/* sayaç: hesapsız, counterapi.dev. Sayıları /sayac/ sayfasından gör */
-function SAY(ad){try{fetch("https://api.counterapi.dev/v1/sobeastro-h7q3x9/"+ad+"/up",{mode:"no-cors",keepalive:true});}catch(e){}}
+function SAY(ad){try{fetch("https://api.counterapi.dev/v1/sobeastro-h7q3x9/"+ad+"/up",{mode:"no-cors",keepalive:true});fetch("https://abacus.jasoncameron.dev/hit/sobeastro-h7q3x9/"+ad,{mode:"no-cors",keepalive:true});}catch(e){}}
 /* takip kapısı: geçmemiş ziyaretçiyi kapıya yönlendir */
 try{if(localStorage.getItem("takip_ok_sobeastro")!=="1"&&!/[?&]kapisiz/.test(location.search))location.replace("/takip-kapisi/");}catch(e){}
 </script>
