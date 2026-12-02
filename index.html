@@ -102,7 +102,7 @@ canvas{width:100%;border-radius:16px;display:block;box-shadow:0 18px 50px #5a432
       <p class="tamam" id="tamam" style="display:none">Raporun yolda 💌 Gelen kutunu (ve spam klasörünü) kontrol et.</p>
     </div>
     -->
-    <p class="not">Bu yorum ruhsal (karmik) astroloji geleneğine dayanır; eğlence ve iç gözlem amaçlıdır, sağlık ya da gelecek hakkında kesin bilgi vermez.</p>
+    <p class="not">Bu yorum ruhsal (karmik) astroloji geleneğine dayanır; eğlence ve iç gözlem amaçlıdır, sağlık ya da gelecek hakkında kesin bilgi vermez. Evler Placidus sistemine göre hesaplanır; doğum saatin yoksa Güneş burcundan başlayan eşit burç evleri kullanılır.</p>
   </section>
 </main>
 <div class="bildirim" id="bildirim"></div>
@@ -234,7 +234,7 @@ function gokyuzu() {
   const son = olay.filter((o) => o.t <= now).pop(), sonraki = olay.find((o) => o.t > now);
   let lt = null, gt = null; try { lt = Astronomy.SearchLunarEclipse(bas).peak.date; gt = Astronomy.SearchGlobalSolarEclipse(bas).peak.date; } catch (e) {}
   const ad = (o) => { const tut = o.tur === "dolunay" ? lt && Math.abs(lt - o.t) < 2 * gun : gt && Math.abs(gt - o.t) < 2 * gun; return tut ? (o.tur === "dolunay" ? "ay tutulması" : "güneş tutulması") : o.tur; };
-  const evN = (lon) => (isaret(lon) - d.temel + 12) % 12, temas = (lon, tur) => {
+  const evN = evBul, temas = (lon, tur) => {
     const t = []; for (const [k, nm, an] of [["Gunes", "Güneşinin", "kimliğin ve yönün için kişisel bir dönüm noktası"], ["Ay", "Ay'ının", "duyguların bu günlerde her zamankinden yoğun"], ["Venus", "Venüs'ünün", "aşk ve değer konuları doğrudan seni ilgilendiriyor"], ["Saturn", "Satürn'ünün", "eski bir sorumluluk ya da sınır yeniden sınanıyor"]]) {
       const f = ayrim(lon, d.L[k]); if (f <= 6) t.push(`Bu ${tur} doğum haritandaki ${nm} tam üzerinde; ${an}.`); else if (Math.abs(f - 180) <= 6) t.push(`Bu ${tur} doğum haritandaki ${nm} tam karşısında; ${an}.`); }
     return t.slice(0, 2).join(" "); };
@@ -317,13 +317,28 @@ const isaret = (lon) => Math.floor(norm(lon) / 30);
 const gezLon = (body, date) => Astronomy.Ecliptic(Astronomy.GeoVector(body, Astronomy.MakeTime(date), true)).elon;
 const dugum = (date) => { const T = Astronomy.MakeTime(date).tt / 36525; return norm(125.04452 - 1934.136261 * T + 0.0020708 * T * T); };
 function yukselen(date, lat, lon) { const t = Astronomy.MakeTime(date), T = t.tt / 36525, eps = (23.4392911 - 0.0130042 * T) * rad, ramc = norm(Astronomy.SiderealTime(t) * 15 + lon) * rad, f = lat * rad; return norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(f) * Math.sin(eps))) / rad); }
+/* Placidus ev sınırları (başlangıç noktaları, boylam derecesi): [1.ev=Yükselen … 12.ev]. Saat yoksa null → Güneş burcundan tam burç evleri. */
+let EVK = null, EVT = 0;
+function evler(date, lat, lon) {
+  const t = Astronomy.MakeTime(date), T = t.tt / 36525, eps = (23.4392911 - 0.0130042 * T) * rad, ramc = norm(Astronomy.SiderealTime(t) * 15 + lon) * rad, f = lat * rad;
+  const asc = yukselen(date, lat, lon), lamOf = (ra) => norm(Math.atan2(Math.sin(ra), Math.cos(ra) * Math.cos(eps)) / rad), mc = lamOf(ramc);
+  const yin = (bas, raFn) => { let lam = bas; for (let i = 0; i < 60; i++) { const dec = Math.asin(Math.sin(eps) * Math.sin(lam * rad)), x = -Math.tan(f) * Math.tan(dec); if (!(Math.abs(x) < 1)) return NaN; lam = lamOf(raFn(Math.acos(x))); } return lam; };
+  const c11 = yin(mc, (sad) => ramc + sad / 3), c12 = yin(mc, (sad) => ramc + (2 * sad) / 3), c2 = yin(asc, (sad) => ramc + Math.PI - (2 * (Math.PI - sad)) / 3), c3 = yin(asc, (sad) => ramc + Math.PI - (Math.PI - sad) / 3);
+  if ([c11, c12, c2, c3].some((v) => !Number.isFinite(v))) return Array.from({ length: 12 }, (_, i) => norm(asc + 30 * i));   // aşırı enlemde eşit ev
+  return [asc, c2, c3, norm(mc + 180), norm(c11 + 180), norm(c12 + 180), norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12];
+}
+const evBul = (lon) => {
+  if (!EVK) return (isaret(lon) - EVT + 12) % 12;
+  for (let i = 0; i < 12; i++) { const a = EVK[i], b = EVK[(i + 1) % 12]; if (norm(lon - a) < norm(b - a)) return i; }
+  return 0;
+};
 function isaretler(L, temel, saatVar) {
   const kisi = ["Gunes", "Ay", "Merkur", "Venus", "Mars"], agir = ["Saturn", "Uranus", "Neptun", "Pluton"], agirlik = { Ay: 2.2, Gunes: 2, Venus: 1.6, Mars: 1.4, Merkur: 0.8 }, liste = [];
   const ciftler = []; kisi.forEach((a) => agir.forEach((b) => ciftler.push([a, b]))); ciftler.push(["Mars", "Saturn"]);
   for (const [a, b] of ciftler) { const aci = Math.abs(((L[a] - L[b] + 540) % 360) - 180);
     for (const hedef of [0, 90, 180]) { const orb = Math.abs(aci - hedef), sinir = a === "Ay" ? 7 : 6; if (orb <= sinir && OZEL[`${a}-${b}`]) liste.push({ a, b, hedef, orb, skor: (sinir - orb) + (agirlik[a] || 1) * 2 + (hedef === 90 ? 1 : 0) }); } }
   liste.sort((x, y) => y.skor - x.skor);
-  const yer = []; if (saatVar) for (const p of ["Pluton", "Saturn", "Mars", "Neptun", "Uranus"]) { const ev = ((isaret(L[p]) - temel + 12) % 12) + 1, k = `${p}-${ev}`; if (YER[k]) yer.push({ p, ev, t: YER[k] }); }
+  const yer = []; if (saatVar) for (const p of ["Pluton", "Saturn", "Mars", "Neptun", "Uranus"]) { const ev = evBul(L[p]) + 1, k = `${p}-${ev}`; if (YER[k]) yer.push({ p, ev, t: YER[k] }); }
   return { acilar: liste.slice(0, 3), yer };
 }
 function hesapla() {
@@ -332,17 +347,18 @@ function hesapla() {
   const date = yerelUTC(y, m, g, hh, mm), t = Astronomy.MakeTime(date), B = Astronomy.Body;
   const L = { Gunes: Astronomy.SunPosition(t).elon, Ay: Astronomy.EclipticGeoMoon(t).lon, Merkur: gezLon(B.Mercury, date), Venus: gezLon(B.Venus, date), Mars: gezLon(B.Mars, date), Jupiter: gezLon(B.Jupiter, date), Saturn: gezLon(B.Saturn, date), Uranus: gezLon(B.Uranus, date), Neptun: gezLon(B.Neptune, date), Pluton: gezLon(B.Pluto, date) };
   const gunes = isaret(L.Gunes), ay = isaret(L.Ay), yuk = saatYok ? null : isaret(yukselen(date, lat, lon));
-  const kuzey = isaret(dugum(date)), guney = (kuzey + 6) % 12, temel = yuk ?? gunes, ev = (b) => (b - temel + 12) % 12;
+  const kuzey = isaret(dugum(date)), guney = (kuzey + 6) % 12, temel = yuk ?? gunes, ev = evBul;
+  EVK = saatYok ? null : evler(date, lat, lon); EVT = temel;
   const simdi = new Date(), yil = simdi.getFullYear(), jup = isaret(gezLon(B.Jupiter, simdi)), sat = isaret(gezLon(B.Saturn, simdi)), kz = isaret(dugum(simdi));
   let jYil = yil - 12; for (let k = 10; k <= 13; k++) if (isaret(gezLon(B.Jupiter, new Date(Date.UTC(yil - k, 6, 1)))) === jup) { jYil = yil - k; break; }
   let sYil = null; for (let k = 27; k <= 31; k++) if (isaret(gezLon(B.Saturn, new Date(Date.UTC(yil - k, 6, 1)))) === sat) { sYil = yil - k; break; }
   const AYK = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], ayl = [];
-  for (let m = 0; m < 156; m++) { const dt = new Date(Date.UTC(yil - 6, m, 15)); ayl.push([dt.getUTCFullYear(), dt.getUTCMonth(), isaret(gezLon(B.Jupiter, dt))]); }
+  for (let m = 0; m < 156; m++) { const dt = new Date(Date.UTC(yil - 6, m, 15)); ayl.push([dt.getUTCFullYear(), dt.getUTCMonth(), ev(gezLon(B.Jupiter, dt))]); }
   let parca = []; for (const a of ayl) { const son = parca[parca.length - 1]; if (son && son.b === a[2]) son.n++; else parca.push({ b: a[2], y: a[0], m: a[1], n: 1 }); }
   parca = parca.filter((q, i) => q.n >= 3 || i === 0); const gor = new Set(), birl = []; for (const q of parca) { if (gor.has(q.b)) continue; gor.add(q.b); birl.push(q); }
-  const dongu12 = birl.slice(1, 13).map((q, i, A) => [`${AYK[q.m]} ${q.y}` + (A[i + 1] ? ` – ${AYK[A[i + 1].m]} ${A[i + 1].y}` : ""), ev(q.b)]);
+  const dongu12 = birl.slice(1, 13).map((q, i, A) => [`${AYK[q.m]} ${q.y}` + (A[i + 1] ? ` – ${AYK[A[i + 1].m]} ${A[i + 1].y}` : ""), q.b]);
   const gLon = norm(dugum(date) + 180), dgz = Object.keys(DUGUM_GEZ).filter((k) => { const f = Math.abs(((L[k] - gLon + 540) % 360) - 180); return f <= 8; });
-  Object.assign(d, { L, temel, saatVar: !saatYok, dgz, gEv: ev(guney), kEvN: ev(kuzey), dogum: el("tarih").value, saat: saatYok ? "" : el("saat").value, sehirAd: sehirSec.value, gunes, ay, yuk, kuzey, guney, yil, jYil, sYil, dogYil: y, jEv: ev(jup), sEv: ev(sat), kEv: ev(kz), dongu12, isr: isaretler(L, temel, !saatYok) });
+  Object.assign(d, { L, temel, saatVar: !saatYok, dgz, gEv: ev(norm(dugum(date) + 180)), kEvN: ev(dugum(date)), dogum: el("tarih").value, saat: saatYok ? "" : el("saat").value, sehirAd: sehirSec.value, gunes, ay, yuk, kuzey, guney, yil, jYil, sYil, dogYil: y, jEv: ev(gezLon(B.Jupiter, simdi)), sEv: ev(gezLon(B.Saturn, simdi)), kEv: ev(dugum(simdi)), dongu12, isr: isaretler(L, temel, !saatYok) });
 }
 function ileri0() {
   if (!el("tarih").value) { el("hata0").textContent = "Lütfen doğum tarihini gir."; return; }
@@ -359,7 +375,7 @@ function metin() {
   const karma = yasS >= 18 ? `${lok(d.sYil)} ${ALAN[d.sEv]} alanında yaşadığın sınav, bu yıl karmik bir kapanışla yeniden önüne geliyor; o zaman yarım kalanı şimdi tamamlıyorsun.` : `Satürn şu an ${ALAN[d.sEv]} alanından geçiyor; burada sabır ve olgunluk sınavı var, acele etme.`;
   const a = d.isr.acilar[0], y0 = d.isr.yer[0];
   const isaretMetin = a ? { bas: OZEL[`${a.a}-${a.b}`][0], t: `Haritanda ${GEZ[a.a]} ile ${GEZ[a.b]} ${ACI[a.hedef]}. ${OZEL[`${a.a}-${a.b}`][1]}` } : y0 ? { bas: `${GEZ[y0.p]} ${y0.ev}. evde`, t: y0.t } : { bas: "Uyumlu bir harita", t: "Haritanda sert açılar az; hayatın büyük kırılmalardan çok yavaş ve sağlam adımlarla şekilleniyor." };
-  const evOf = (k) => (isaret(d.L[k]) - d.temel + 12) % 12;
+  const evOf = (k) => evBul(d.L[k]);
   const gecmis = GECMIS_ANLATI[d.guney] + (d.saatVar ? ` Bu hayatların merkezinde ${GECMIS_EV[d.gEv]}.` : "") + (d.dgz.length ? " " + DUGUM_GEZ[d.dgz[0]] : "");
   let bugun = BUGUN[d.guney];
   if (a) { const sa = isaret(d.L[a.a]), sb = isaret(d.L[a.b]); bugun += ` Haritanın en güçlü işareti: ${GEZ[a.a]} ${BURC_DE[sa]}, ${GEZ[a.b]} ${BURC_DE[sb]} ve ikisi ${ACI[a.hedef].split(" (")[0]}. ${OZEL[`${a.a}-${a.b}`][1]}` + (d.saatVar ? ` Bu hikâye en çok hayatının ${ALAN[evOf(a.a)]} alanında yaşanıyor.` : "") + ((sa === d.guney || sb === d.guney) ? " Ruhun bu duyguyu çok önceden tanıyordu." : ""); }
