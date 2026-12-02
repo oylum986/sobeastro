@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ücretsiz Doğum Haritası Yorumu · SobeAstro</title>
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--kagit:#efe4cf;--kagit2:#e6d7bb;--murekkep:#2a241f;--soluk:#7a6d5c;--altin:#a87a2a;--cizgi:#2a241f33}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--kagit) radial-gradient(120% 70% at 50% 0%,#f6eedd 0%,var(--kagit) 55%,var(--kagit2) 100%);color:var(--murekkep);font-family:Poppins,sans-serif;display:flex;justify-content:center;padding:28px 18px}
+  .kutu{width:100%;max-width:460px;text-align:center}
+  .logo{width:96px;height:auto;margin:6px auto 4px;display:block}
+  h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:38px;line-height:1.05;margin:6px 0 10px}
+  h1 em{color:var(--altin)}
+  .alt{color:var(--soluk);font-size:15px;line-height:1.5;margin:0 0 26px}
+  .adim{border-top:1px solid var(--cizgi);padding-top:20px;margin-top:6px;text-align:left}
+  .adim h2{font:600 15px Poppins,sans-serif;margin:0 0 12px}
+  .adim h2 span{color:var(--altin)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:600 16px Poppins,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin:0 0 22px}
+  .takip{background:var(--altin);color:#fff8e8}
+  .ac{background:var(--murekkep);color:#f6eedd}
+  .ac[disabled]{opacity:.35;cursor:not-allowed}
+  .ipucu{color:var(--soluk);font-size:13px;text-align:center;margin:-12px 0 18px;min-height:18px}
+  .zaten{display:block;margin:0 auto;background:none;border:0;color:var(--soluk);font:400 14px Poppins,sans-serif;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<main class="kutu">
+  <img class="logo" src="../logo.png" alt="SobeAstro">
+  <h1>Ücretsiz <em>Doğum Haritası</em> Yorumu</h1>
+  <p class="alt">Bu yorum <b id="h1"></b> takipçilerine özel.</p>
+
+  <div class="adim">
+    <h2><span>✦</span> Instagram'da <b id="h2"></b> hesabını takip et</h2>
+    <a id="follow" class="btn takip" target="_blank" rel="noopener">Instagram'da takip et</a>
+  </div>
+
+  <div class="adim">
+    <h2><span>✦</span> Takip ettikten sonra haritanı aç</h2>
+    <button id="open" class="btn ac" disabled>Takip ettim, haritamı aç ✦</button>
+    <p id="hint" class="ipucu"></p>
+  </div>
+
+  <button id="skip" class="zaten">Zaten takip ediyorum</button>
+</main>
+
+<script>
+  // ====== AYARLAR ======
+  const HANDLE   = "sobeastro";
+  const TARGET   = "https://harita.joinsobe.com/?kapisiz";   // ?kapisiz: ana sayfanın tekrar kapıya atmasını önler
+  const WAIT_SEC = 5;
+  // =====================
+
+  function SAY(ad){try{fetch("https://abacus.jasoncameron.dev/hit/sobeastro-h7q3x9/"+ad,{mode:"no-cors",keepalive:true});}catch(e){}}
+  SAY("kapi-goruldu");
+  const KEY = "takip_ok_" + HANDLE;
+  const $ = id => document.getElementById(id);
+  $("h1").textContent = "@" + HANDLE;
+  $("h2").textContent = "@" + HANDLE;
+  $("follow").href = "https://www.instagram.com/" + HANDLE + "/";
+
+  const go = () => { SAY("kapidan-gecti"); try{localStorage.setItem(KEY,"1")}catch(e){} location.href = TARGET; };
+  let ok = false; try{ ok = localStorage.getItem(KEY) === "1"; }catch(e){}
+  if (ok && !new URLSearchParams(location.search).has("onizleme")) go();
+
+  $("follow").addEventListener("click", () => {
+    if ($("follow").dataset.started) return;
+    $("follow").dataset.started = "1";
+    let s = WAIT_SEC;
+    $("hint").textContent = "Kontrol ediliyor… " + s--;
+    const t = setInterval(() => {
+      $("hint").textContent = "Kontrol ediliyor… " + s;
+      if (s-- <= 0) { clearInterval(t); $("hint").textContent = ""; $("open").disabled = false; }
+    }, 1000);
+  });
+  $("open").addEventListener("click", go);
+  $("skip").addEventListener("click", go);
+</script>
+</body>
+</html>

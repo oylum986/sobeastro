@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<script>/* sayaç: hesapsız, abacus. Sayıları /sayac/ sayfasından gör */
+function SAY(ad){try{fetch("https://abacus.jasoncameron.dev/hit/sobeastro-h7q3x9/"+ad,{mode:"no-cors",keepalive:true});}catch(e){}}
+/* takip kapısı: geçmemiş ziyaretçiyi kapıya yönlendir */
+try{if(localStorage.getItem("takip_ok_sobeastro")!=="1"&&!/[?&]kapisiz/.test(location.search))location.replace("/takip-kapisi/");}catch(e){}
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ücretsiz Doğum Haritası Yorumu · SobeAstro</title>
@@ -363,9 +369,9 @@ function hesapla() {
 function ileri0() {
   if (!el("tarih").value) { el("hata0").textContent = "Lütfen doğum tarihini gir."; return; }
   if (!el("saatYok").checked && !el("saat").value) { el("hata0").textContent = "Saatini bilmiyorsan kutucuğu işaretle."; return; }
-  el("hata0").textContent = ""; hesapla(); git(1);
+  el("hata0").textContent = ""; hesapla(); SAY("bilgi-girdi"); git(1);
 }
-function analiz() { const m = ["Gökyüzü hesaplanıyor…", "Yükselenin bulunuyor…", "Gezegen açıların okunuyor…", "Geçmiş hayatların çözümleniyor…", "Döngü yılların çıkarılıyor…", "Kartın hazırlanıyor ✦"]; let i = 0; const z = setInterval(() => { el("analizYazi").textContent = m[++i] ?? m[m.length - 1]; if (i >= m.length) { clearInterval(z); document.fonts.ready.then(() => { kartCiz(); detay(); git(5); }); } }, 700); }
+function analiz() { const m = ["Gökyüzü hesaplanıyor…", "Yükselenin bulunuyor…", "Gezegen açıların okunuyor…", "Geçmiş hayatların çözümleniyor…", "Döngü yılların çıkarılıyor…", "Kartın hazırlanıyor ✦"]; let i = 0; const z = setInterval(() => { el("analizYazi").textContent = m[++i] ?? m[m.length - 1]; if (i >= m.length) { clearInterval(z); document.fonts.ready.then(() => { kartCiz(); detay(); git(5); SAY("okudu"); }); } }, 700); }
 
 /* ---------- metinler ---------- */
 const lok = (n) => { const b = n % 10, o = Math.floor(n / 10) % 10, y = Math.floor(n / 100) % 10; const ek = b ? ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"][b] : o ? ["", "da", "de", "da", "ta", "de", "ta", "te", "de", "da"][o] : y ? "de" : "de"; return `${n}'${ek}`; };
